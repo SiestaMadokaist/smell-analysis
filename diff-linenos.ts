@@ -17,7 +17,7 @@ export function getFileDiffU0(file: string, base?: string): string {
   const cmd = base
     ? `git diff --unified=0 --no-color ${base}...HEAD -- "${safe}"`
     : `git diff --staged --unified=0 --no-color -- "${safe}"`;
-  return sh(cmd).split('\n').filter((x) => !x.startsWith('-')).join('\n');
+  return sh(cmd);
 }
 
 // Parse -U0 unified diff → added lines with new-file line numbers

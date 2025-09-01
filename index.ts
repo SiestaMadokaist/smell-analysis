@@ -17,7 +17,7 @@ function chunk<T>(arr: T[], size: number): T[][] {
 async function main() {
   const model = process.env.LLM_MODEL || "gpt-4o-mini";
   const maxOutputTokens = Number(process.env.MAX_OUTPUT_TOKENS || 800);
-  const batchSize = Number(process.env.BATCH_SIZE || 5);
+  const batchSize = Number(process.env.BATCH_SIZE || 3);
 
   const base =
     process.argv.includes("--base")
@@ -44,7 +44,8 @@ async function main() {
     process.exit(0);
   }
 
-  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const apiKey = process.env.OPENAI_API_KEY;
+  const client = new OpenAI({ apiKey });
   const batches = chunk(fileDiffs, batchSize);
   const allDecisions: FileDecision[] = [];
 
@@ -52,12 +53,12 @@ async function main() {
     console.log(`Analyzing batch ${i + 1}/${batches.length} (${batch.length} file(s))...`);
     try {
       const res = await analyzeWithOpenAI(client, batch, model, maxOutputTokens);
-
       // Attach line numbers for each file's reasons
       const withLocations = attachLocations(res.files, base);
 
       // Print and collect
       for (const r of withLocations) {
+        // console.log("R:", r)
         if (r.decision === "block" && r.reasons.length > 0) {
           console.error(`❌ ${r.file} → BLOCK (confidence=${r.confidence.toFixed(2)})`);
           for (const reason of r.reasons) {
